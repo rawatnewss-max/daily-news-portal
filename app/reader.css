@@ -20,7 +20,15 @@ a, button, summary { -webkit-tap-highlight-color: transparent; }
 .reader :is(a,button,summary):focus-visible { outline: 3px solid #3398fa; outline-offset: -3px; }
 .skip-news { position:absolute; top:-200px; left:8px; padding:12px; background:white; z-index:60; }
 .skip-news:focus { top:4px; }
-.masthead { background: linear-gradient(to top, var(--navy) 48px, #fff 48px); }
+/* Keep anchor links and keyboard focus clear of the full news header. */
+html:has(.reader) { scroll-padding-top: 176px; }
+.masthead {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: linear-gradient(to top, var(--navy) 48px, #fff 48px);
+  box-shadow: 0 2px 6px #0c223e0d;
+}
 .mast-inner { display: grid; align-items: center; grid-template-columns: auto auto 1fr auto auto; gap: 0 22px; }
 .mast-brand { grid-column: 1; grid-row: 1; width: 197px; margin: 13px 0; }
 .mast-brand img { width:100%; height:auto; }
