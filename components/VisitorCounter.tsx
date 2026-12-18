@@ -1,12 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 
 // Only the public counter starts at this value. /api/visit keeps the recorded total.
 const COUNTER_START = 60_000;
 
+export const LiveVisitorTotal = createContext<number | null>(null);
+
 export function VisitorCounter() {
-  const [total, setTotal] = useState<number | null>(null);
+  const liveTotal = useContext(LiveVisitorTotal);
+  const [initialTotal, setTotal] = useState<number | null>(null);
 
   useEffect(() => {
     fetch("/api/visit", { cache: "no-store" })
@@ -19,7 +22,9 @@ export function VisitorCounter() {
       .catch(() => {});
   }, []);
 
-  if (total === null) return null;
+  // A cached poll can briefly predate this browser's first registered visit.
+  if (initialTotal === null && liveTotal === null) return null;
+  const total = Math.max(initialTotal ?? 0, liveTotal ?? 0);
 
   const displayTotal = COUNTER_START + total;
 

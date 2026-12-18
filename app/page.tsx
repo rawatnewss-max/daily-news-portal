@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { Zap } from "lucide-react";
+import { HomeRefresh } from "@/components/HomeRefresh";
+import { getHomeStatus } from "@/lib/home-status";
 import { PublicShell } from "@/components/PublicShell";
 import { LeadCarousel } from "@/components/LeadCarousel";
 import { StoryImage } from "@/components/StoryImage";
@@ -31,7 +33,7 @@ function Lead({ story, main }: { story: Story; main: boolean }) {
 }
 
 export default async function HomePage() {
-  const { featured, latest, ajmer, world } = await getHomeData();
+  const [{ featured, latest, ajmer, world }, status] = await Promise.all([getHomeData(), getHomeStatus()]);
   const feed = Array.from(new Map([...latest, ...ajmer, ...world].map(a => [a.id, a])).values())
     .sort((a,b) => stamp(b) - stamp(a));
   const newest = feed[0] ?? featured;
@@ -47,13 +49,13 @@ export default async function HomePage() {
     { icon: "news", title: "और खबरें", href: "/latest", items: latest.filter(a => !["ajmer","world"].includes(a.categories?.slug ?? "")) },
   ] as const;
 
-  return (
+  const content = (
     <PublicShell>
       <div className="wrap home-page">
         {archive && <p className="archive-note">यहाँ पहले प्रकाशित खबरें दिखाई जा रही हैं।</p>}
         {lead ? (
           <div className={more.length ? "front-page" : "front-page single-lead"}>
-            <LeadCarousel>
+            <LeadCarousel key={slides.length}>
               {slides.map((story, index) => <Lead key={story.id} story={story} main={index === 0}/>)}
             </LeadCarousel>
             {more.length > 0 && (
@@ -85,4 +87,5 @@ export default async function HomePage() {
       </div>
     </PublicShell>
   );
+  return <HomeRefresh version={status?.version ?? null}>{content}</HomeRefresh>;
 }
