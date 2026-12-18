@@ -315,3 +315,24 @@ body:has(.reader-dialog[open]) { overflow:hidden; }
   .breaking-ticker { animation:none; }
   .reader *, .reader *::before, .reader *::after { transition:none !important; }
 }
+
+/* The public hosting badge occupies the bottom right. Leave its full frame free. */
+@media (max-width:639px) {
+  body:has(#nl-badge-frame) .reader { padding-bottom:calc(66px + env(safe-area-inset-bottom,0px)); }
+  body:has(#nl-badge-frame) .mobile-bottom-nav {
+    min-height:66px;
+    padding-right:192px;
+    grid-template-columns:repeat(5, minmax(0,1fr));
+  }
+  body:has(#nl-badge-frame) .mobile-bottom-nav a { padding-top:0; gap:4px; }
+  body:has(#nl-badge-frame) .mobile-bottom-nav a[aria-current]::before { width:min(78%,34px); }
+}
+@media (max-width:374px) {
+  body:has(#nl-badge-frame) .mobile-bottom-nav svg { width:19px; }
+  body:has(#nl-badge-frame) .mobile-bottom-nav a { font-size:10px; }
+}
+@media (max-width:359px) {
+  /* Search is also available from the masthead and the menu. */
+  body:has(#nl-badge-frame) .mobile-bottom-nav { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  body:has(#nl-badge-frame) .mobile-bottom-nav a[href="/search"] { display:none; }
+}
