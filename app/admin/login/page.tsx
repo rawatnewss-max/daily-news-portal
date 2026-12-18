@@ -1,3 +1,4 @@
+import { Logo } from "@/components/Logo";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { loginAction } from "@/app/admin/actions";
@@ -14,7 +15,7 @@ export default async function AdminLoginPage({ searchParams }: { searchParams: P
     <div className="flex min-h-screen items-center justify-center bg-slate-100 p-4">
       <div className="card w-full max-w-md p-6 sm:p-8">
         <div className="text-center">
-          <div className="text-2xl font-black text-red-700">Daily News Portal</div>
+          <a href="/"><Logo priority className="mx-auto w-44" /></a>
           <h1 className="mt-2 text-xl font-bold">Admin Login</h1>
         </div>
         {error && <div className="mt-5 rounded-lg bg-red-50 p-3 text-sm font-semibold text-red-700">{decodeURIComponent(error)}</div>}

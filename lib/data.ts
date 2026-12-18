@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { fallbackSite } from "@/lib/site";
 
@@ -19,6 +20,9 @@ export type NewsArticle = {
   locations: { name: string; slug: string } | null;
 };
 
+export type Story = Pick<NewsArticle, "id" | "title" | "slug" | "image_url" | "published_at" | "created_at" | "categories" | "locations">;
+const cardSelect = "id,title,slug,image_url,published_at,created_at,categories(name,slug),locations(name,slug)";
+
 const articleSelect = `
   id,title,slug,excerpt,content,image_url,image_urls,status,is_breaking,is_featured,
   published_at,created_at,
@@ -26,7 +30,7 @@ const articleSelect = `
   locations(name,slug)
 `;
 
-export async function getSiteSettings() {
+export const getSiteSettings = cache(async function getSiteSettings() {
   try {
     const supabase = await createClient();
     const { data } = await supabase.from("site_settings").select("*").eq("id", 1).single();
@@ -34,13 +38,13 @@ export async function getSiteSettings() {
   } catch {
     return fallbackSite;
   }
-}
+});
 
-export async function getCategories() {
+export const getCategories = cache(async function getCategories() {
   const supabase = await createClient();
   const { data } = await supabase.from("categories").select("id,name,slug").order("sort_order").order("name");
   return data ?? [];
-}
+});
 
 export async function getLocations() {
   const supabase = await createClient();
@@ -49,63 +53,35 @@ export async function getLocations() {
 }
 
 export async function getHomeData() {
-  const supabase = await createClient();
-
-  // Keep local reporting on the homepage even when several world stories are
-  // published each morning. World headlines have their own dedicated section.
-  const { data: worldCategory } = await supabase
-    .from("categories")
-    .select("id")
-    .eq("slug", "world")
-    .maybeSingle();
-
-  const localQuery = supabase
-    .from("articles")
-    .select(articleSelect)
-    .eq("status", "published");
-
-  if (worldCategory?.id) {
-    localQuery.neq("category_id", worldCategory.id);
-  }
-
-  const [featuredRes, latestRes, breakingRes, categoriesRes] =
-    await Promise.all([
-      supabase
-        .from("articles")
-        .select(articleSelect)
-        .eq("status", "published")
-        .eq("is_featured", true)
-        .order("published_at", { ascending: false })
-        .limit(1),
-
-      localQuery
-        .order("published_at", { ascending: false })
-        .limit(12),
-
-      supabase
-        .from("breaking_ticker")
-        .select("id,text,is_active,sort_order,created_at")
-        .eq("is_active", true)
-        .order("sort_order", { ascending: true })
-        .order("created_at", { ascending: false })
-        .limit(20),
-
-      supabase
-        .from("categories")
-        .select("id,name,slug")
-        .order("sort_order")
-        .limit(6),
-    ]);
-
+  const [db, sections] = await Promise.all([createClient(), getCategories()]);
+  const worldId = sections.find(s => s.slug === "world")?.id;
+  const ajmerId = sections.find(s => s.slug === "ajmer")?.id;
+  const published = () => db.from("articles").select(cardSelect).eq("status", "published")
+    .order("published_at", { ascending: false, nullsFirst: false });
+  const local = published();
+  if (worldId) local.neq("category_id", worldId);
+  const [top, recent, ajmer, world] = await Promise.all([
+    published().eq("is_featured", true).limit(1),
+    local.limit(12),
+    ajmerId ? published().eq("category_id", ajmerId).limit(10) : null,
+    worldId ? published().eq("category_id", worldId).limit(12) : null,
+  ]);
   return {
-    featured: (featuredRes.data?.[0] ?? null) as unknown as NewsArticle | null,
-    latest: (latestRes.data ?? []) as unknown as NewsArticle[],
-    breaking: breakingRes.data ?? [],
-    categories: categoriesRes.data ?? [],
+    featured: (top.data?.[0] ?? null) as unknown as Story | null,
+    latest: (recent.data ?? []) as unknown as Story[],
+    ajmer: (ajmer?.data ?? []) as unknown as Story[],
+    world: (world?.data ?? []) as unknown as Story[],
   };
 }
 
-export async function getArticle(slug: string) {
+export async function getLatest() {
+  const db = await createClient();
+  const { data } = await db.from("articles").select(cardSelect).eq("status", "published")
+    .order("published_at", { ascending: false, nullsFirst: false }).limit(30);
+  return (data ?? []) as unknown as Story[];
+}
+
+export const getArticle = cache(async function getArticle(slug: string) {
   const supabase = await createClient();
   const { data } = await supabase
     .from("articles")
@@ -114,48 +90,49 @@ export async function getArticle(slug: string) {
     .eq("status", "published")
     .single();
   return (data ?? null) as unknown as NewsArticle | null;
-}
+});
 
 export async function getArticlesByCategory(slug: string) {
   const supabase = await createClient();
   const { data: category } = await supabase.from("categories").select("id,name,slug").eq("slug", slug).single();
-  if (!category) return { category: null, articles: [] as NewsArticle[] };
+  if (!category) return { category: null, articles: [] as Story[] };
   const { data } = await supabase
     .from("articles")
-    .select(articleSelect)
+    .select(cardSelect)
     .eq("status", "published")
     .eq("category_id", category.id)
     .order("published_at", { ascending: false })
     .limit(30);
-  return { category, articles: (data ?? []) as unknown as NewsArticle[] };
+  return { category, articles: (data ?? []) as unknown as Story[] };
 }
 
 export async function getArticlesByLocation(slug: string) {
   const supabase = await createClient();
   const { data: location } = await supabase.from("locations").select("id,name,slug").eq("slug", slug).single();
-  if (!location) return { location: null, articles: [] as NewsArticle[] };
+  if (!location) return { location: null, articles: [] as Story[] };
   const { data } = await supabase
     .from("articles")
-    .select(articleSelect)
+    .select(cardSelect)
     .eq("status", "published")
     .eq("location_id", location.id)
     .order("published_at", { ascending: false })
     .limit(30);
-  return { location, articles: (data ?? []) as unknown as NewsArticle[] };
+  return { location, articles: (data ?? []) as unknown as Story[] };
 }
 
 export async function searchArticles(q: string) {
-  if (!q.trim()) return [] as NewsArticle[];
+  if (!q.trim()) return [] as Story[];
   const supabase = await createClient();
-  const safe = q.replace(/[%_,()]/g, " ").trim();
+  const safe = q.replace(/[^\p{L}\p{M}\p{N} .-]/gu, " ").trim();
+  if (!safe) return [] as Story[];
   const { data } = await supabase
     .from("articles")
-    .select(articleSelect)
+    .select(cardSelect)
     .eq("status", "published")
     .or(`title.ilike.%${safe}%,excerpt.ilike.%${safe}%`)
     .order("published_at", { ascending: false })
     .limit(30);
-  return (data ?? []) as unknown as NewsArticle[];
+  return (data ?? []) as unknown as Story[];
 }
 
 
@@ -167,13 +144,13 @@ export async function getRelatedArticles(articleId: string, categorySlug?: strin
   const supabase = await createClient();
   const { data } = await supabase
     .from("articles")
-    .select(articleSelect)
+    .select(cardSelect)
     .eq("status", "published")
     .neq("id", articleId)
     .order("published_at", { ascending: false })
     .limit(12);
 
-  const articles = (data ?? []) as unknown as NewsArticle[];
+  const articles = (data ?? []) as unknown as Story[];
   if (!categorySlug) return articles.slice(0, 4);
 
   return [

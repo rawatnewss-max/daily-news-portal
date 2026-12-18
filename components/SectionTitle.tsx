@@ -1,9 +1,17 @@
-export function SectionTitle({ children }: { children: React.ReactNode }) {
+import Link from "next/link";
+import { ArrowRight, Globe2, MapPin, Newspaper, Radio } from "lucide-react";
+
+const icons = { world: Globe2, ajmer: MapPin, latest: Radio, news: Newspaper };
+
+export function SectionTitle({ children, href, icon = "news" }: {
+  children: React.ReactNode; href?: string; icon?: keyof typeof icons;
+}) {
+  const Icon = icons[icon];
   return (
-    <div className="mb-3 flex items-center gap-2.5 sm:mb-5 sm:gap-3">
-      <span className="h-5 w-1 rounded bg-red-700 sm:h-7 sm:w-1.5" />
-      <h2 className="text-[17px] font-black sm:text-2xl">{children}</h2>
-      <span className="h-px flex-1 bg-slate-200" />
+    <div className="section-heading">
+      <h2><Icon size={23} strokeWidth={2.5} aria-hidden="true"/>{children}</h2>
+      <span/>
+      {href && <Link href={href}>सभी देखें <ArrowRight size={16} strokeWidth={2.4} aria-hidden="true"/></Link>}
     </div>
   );
 }

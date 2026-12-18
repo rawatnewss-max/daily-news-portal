@@ -6,10 +6,8 @@ export function formatHindiDate(value: string | Date | null | undefined) {
     day: "numeric",
     month: "long",
     year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
     timeZone: "Asia/Kolkata",
-  }).format(date);
+  }).format(date) + " · " + clock.format(date) + " बजे";
 }
 
 export function makeSlug(input: string) {
@@ -26,4 +24,17 @@ export function makeSlug(input: string) {
 
 export function safeText(value: FormDataEntryValue | null) {
   return typeof value === "string" ? value.trim() : "";
+}
+
+const day = new Intl.DateTimeFormat("hi-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short" });
+const clock = new Intl.DateTimeFormat("hi-IN", { timeZone: "Asia/Kolkata", hourCycle: "h23", hour: "2-digit", minute: "2-digit" });
+export function cardTime(value: string, now = Date.now()) {
+  const stamp = Date.parse(value);
+  if (!Number.isFinite(stamp)) return "";
+  const delta = Math.floor((now - stamp) / 60000);
+  if (delta >= 0 && delta < 60) return delta < 1 ? "अभी" : delta + " मिनट पहले";
+  if (delta >= 60 && delta < 1440) return delta < 120 ? "1 घंटा पहले" : Math.floor(delta / 60) + " घंटे पहले";
+  const year = new Date(stamp + 19800000).getUTCFullYear();
+  const currentYear = new Date(now + 19800000).getUTCFullYear();
+  return day.format(stamp) + (year === currentYear ? "" : " " + year) + ", " + clock.format(stamp);
 }

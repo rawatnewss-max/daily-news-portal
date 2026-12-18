@@ -1,3 +1,4 @@
+import { Logo } from "@/components/Logo";
 import Link from "next/link";
 import { LayoutDashboard, Newspaper, Zap, Tags, MapPin, Settings, ExternalLink, LogOut, Menu, PenSquare, ChevronDown } from "lucide-react";
 import { logoutAction } from "@/app/admin/actions";
@@ -34,11 +35,7 @@ export function AdminSidebar() {
     <aside className="relative z-40 w-full shrink-0 bg-slate-950 text-slate-100 lg:sticky lg:top-0 lg:h-screen lg:w-[265px] lg:overflow-y-auto">
       <div className="flex min-h-[76px] items-center justify-between gap-3 px-4 py-3 lg:border-b lg:border-white/10 lg:px-5 lg:py-6">
         <Link href="/admin" className="flex min-w-0 items-center gap-3" aria-label="Daily News Muhami एडमिन होम">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-700 text-lg font-black text-white shadow-md">न</span>
-          <span className="min-w-0">
-            <span className="block truncate text-base font-black tracking-tight text-white lg:text-lg">Daily News Muhami</span>
-            <span className="mt-0.5 block text-[11px] font-semibold text-slate-400">न्यूज़ एडमिन पैनल</span>
-          </span>
+          <Logo className="w-[139px] rounded-md bg-white px-2 py-1.5 lg:w-[166px]" />
         </Link>
         <div className="lg:hidden">
           <details className="group">

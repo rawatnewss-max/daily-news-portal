@@ -1,5 +1,8 @@
+import "@fontsource-variable/noto-sans-devanagari";
+import "@fontsource-variable/noto-serif-devanagari";
 import type { Metadata } from "next";
 import "./globals.css";
+import "./reader.css";
 import { getSiteSettings } from "@/lib/data";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -10,6 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
       template: `%s | ${site.site_name}`,
     },
     description: site.tagline,
+    icons: { icon: "/icons/icon-192.png", apple: "/icons/icon-192.png" },
   };
 }
 

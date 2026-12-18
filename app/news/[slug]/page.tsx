@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -7,7 +8,10 @@ import { getArticle, getRelatedArticles } from "@/lib/data";
 import { formatHindiDate } from "@/lib/utils";
 import { ShareButtons } from "@/components/ShareButtons";
 import { ArticleGallery } from "@/components/ArticleGallery";
-import { NewsCard } from "@/components/NewsCard";
+import { NewsGrid } from "@/components/NewsCard";
+import { QuickShare } from "@/components/QuickShare";
+import { SectionTitle } from "@/components/SectionTitle";
+import { illustrationFor, illustrations } from "@/lib/editorial";
 
 export const revalidate = 60;
 
@@ -53,6 +57,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     .find((line) => /^(?:फोटो|चित्र)\s*(?:साभार|क्रेडिट)\s*[:：]/i.test(line.trim()))
     ?.trim()
     .replace(/^(?:फोटो|चित्र)\s*(?:साभार|क्रेडिट)\s*[:：]\s*/i, "") ?? null;
+  const illustration = !photos.length ? illustrationFor(article) : undefined;
   const paragraphs = storyText
     .split(/\n\s*\n/)
     .map((paragraph) => paragraph.trim())
@@ -60,7 +65,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
 
   return (
     <PublicShell>
-      <div className="mx-auto max-w-5xl px-3 py-4 sm:px-6 sm:py-8">
+      <div className="wrap article-page">
         <nav aria-label="आप यहां हैं" className="mx-auto mb-4 flex max-w-3xl items-center gap-1.5 text-xs font-semibold text-slate-500">
           <Link href="/" className="hover:text-red-700">होम</Link>
           <ChevronRight size={13} aria-hidden="true" />
@@ -73,8 +78,8 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           )}
         </nav>
 
-        <article className="mx-auto max-w-3xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <header className="px-4 pb-5 pt-5 sm:px-8 sm:pb-6 sm:pt-8">
+        <article className="story-detail">
+          <header className="story-top">
             <div className="flex flex-wrap items-center gap-2 text-xs font-extrabold">
               {article.categories && (
                 <Link href={ "/category/" + article.categories.slug } className="rounded-md bg-red-50 px-2.5 py-1.5 text-red-800 hover:bg-red-100">
@@ -101,12 +106,18 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
                 <Clock3 size={14} aria-hidden="true" />
                 {formatHindiDate(article.published_at ?? article.created_at)}
               </span>
+              <QuickShare title={article.title} slug={article.slug}/>
             </div>
           </header>
 
-          <ArticleGallery images={photos} cover={article.image_url} title={article.title} credit={photoCredit} />
+          {illustration ? (
+            <figure className="context-photo">
+              <div><Image src={"/editorial/" + illustration + ".webp"} alt={illustrations[illustration][0]} fill priority sizes="(max-width: 768px) 100vw, 768px" className="object-cover"/></div>
+              <figcaption>सांकेतिक तस्वीर · <Link href={"/photo-credits#" + illustration}>{illustrations[illustration][2]} · {illustrations[illustration][3]}</Link></figcaption>
+            </figure>
+          ) : <ArticleGallery images={photos} cover={article.image_url} title={article.title} credit={photoCredit} />}
 
-          <div className="px-4 pb-5 pt-5 sm:px-8 sm:pb-8 sm:pt-7">
+          <div className="story-body">
             <div className="news-content text-slate-800">
               {paragraphs.map((paragraph, index) => (
                 <p key={index}>
@@ -133,18 +144,9 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
         </article>
 
         {related.length > 0 && (
-          <section aria-labelledby="related-news-title" className="mx-auto mt-8 max-w-3xl sm:mt-10">
-            <div className="mb-4 flex items-center justify-between gap-3 border-b-2 border-slate-200 pb-3">
-              <h2 id="related-news-title" className="border-l-4 border-red-700 pl-3 text-lg font-black text-slate-950 sm:text-xl">
-                संबंधित खबरें
-              </h2>
-              <Link href="/" className="whitespace-nowrap text-xs font-bold text-red-700 hover:underline">
-                और खबरें देखें
-              </Link>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {related.map((item) => <NewsCard key={item.id} article={item} />)}
-            </div>
+          <section className="feed-section" aria-label="संबंधित खबरें">
+            <SectionTitle href={article.categories ? "/category/" + article.categories.slug : "/latest"}>संबंधित खबरें</SectionTitle>
+            <NewsGrid articles={related} />
           </section>
         )}
       </div>

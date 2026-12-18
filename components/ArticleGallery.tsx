@@ -20,6 +20,7 @@ export function ArticleGallery({
   const photos = Array.from(
     new Set([cover, ...images].filter((url): url is string => typeof url === "string" && url.length > 0))
   ).slice(0, 2);
+  const [unavailable, setUnavailable] = useState<string[]>([]);
   const [selected, setSelected] = useState(0);
   const startX = useRef<number | null>(null);
 
@@ -31,8 +32,6 @@ export function ArticleGallery({
 
   const currentIndex = Math.min(selected, photos.length - 1);
   const current = photos[currentIndex];
-  // Show a concise visible attribution; full author/license/URL remain in the info panel.
-  const sourceName = credit?.split(/[,;|।\n]/)[0]?.replace(/https?:\/\/\S+/g, "").trim().slice(0, 90) || null;
 
   function selectNext(direction: number) {
     setSelected((value) => (value + direction + photos.length) % photos.length);
@@ -52,15 +51,18 @@ export function ArticleGallery({
           startX.current = null;
         }}
       >
-        <Image
+        {unavailable.includes(current) ?
+          <p className="absolute inset-0 grid place-items-center text-sm text-slate-600">यह फोटो अभी उपलब्ध नहीं है।</p> :
+          <Image
           key={current}
+          onError={() => setUnavailable(prior => [...prior, current])}
           src={current}
           alt={title + " — फोटो " + (currentIndex + 1)}
           fill
           priority={currentIndex === 0}
           sizes="(max-width: 768px) 100vw, 768px"
           className="object-contain"
-        />
+        />}
         {credit && (
           <details className="absolute bottom-2.5 right-2.5 z-10 max-w-[calc(100%-1.25rem)] sm:bottom-3 sm:right-3">
             <summary
@@ -130,13 +132,13 @@ export function ArticleGallery({
               className={"relative h-14 w-20 overflow-hidden rounded-lg border-2 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 " +
                 (currentIndex === index ? "border-red-700 shadow-sm" : "border-slate-200 hover:border-red-300")}
             >
-              <Image
+              {unavailable.includes(photo) ? "फोटो " + (index + 1) : <Image
                 src={photo}
                 alt={"फोटो " + (index + 1)}
                 fill
                 sizes="80px"
                 className="object-cover"
-              />
+              />}
             </button>
           ))}
           <span className="text-xs font-semibold text-slate-500">फोटो चुनें</span>

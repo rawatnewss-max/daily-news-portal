@@ -1,4 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@400;500;600;700;800;900&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -19,7 +18,7 @@ body {
   margin: 0;
   color: var(--ink);
   background: #f7f8fa;
-  font-family: "Noto Sans Devanagari", "Mangal", "Nirmala UI", system-ui, -apple-system, sans-serif;
+  font-family: "Noto Sans Devanagari Variable", "Noto Sans Devanagari", "Mangal", "Nirmala UI", system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 a { color: inherit; text-decoration: none; }
@@ -31,7 +30,7 @@ img { max-width: 100%; }
 .news-headline,
 .news-excerpt,
 .news-content {
-  font-family: "Noto Serif Devanagari", "Noto Serif", "Mangal", "Nirmala UI", serif;
+  font-family: "Noto Serif Devanagari Variable", "Noto Serif Devanagari", "Noto Serif", "Mangal", "Nirmala UI", serif;
   font-synthesis: none;
 }
 .news-headline {
@@ -66,61 +65,3 @@ img { max-width: 100%; }
 .btn-primary { @apply inline-flex items-center justify-center rounded-lg bg-red-700 px-4 py-2.5 font-semibold text-white transition hover:bg-red-800 disabled:opacity-50; }
 .btn-secondary { @apply inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 font-semibold text-slate-700 transition hover:bg-slate-50; }
 .card { @apply rounded-xl border border-slate-200 bg-white shadow-news; }
-
-@keyframes breakingFlash {
-  0%, 100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.35;
-    transform: scale(1.05);
-  }
-}
-
-.breaking-flash {
-  animation: breakingFlash 0.8s infinite;
-}
-
-@keyframes breakingTicker {
-  0% {
-    transform: translateX(100%);
-  }
-
-  100% {
-    transform: translateX(-100%);
-  }
-}
-
-.breaking-ticker {
-  display: inline-flex;
-  width: max-content;
-  min-width: 100%;
-  animation: breakingTicker 15s linear infinite;
-  will-change: transform;
-}
-
-summary::-webkit-details-marker { display: none; }
-.news-nav-scroll { scrollbar-width: thin; }
-.news-nav-scroll::-webkit-scrollbar { height: 3px; }
-.news-nav-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
-.breaking-ticker:hover { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .breaking-flash, .breaking-ticker { animation: none; }
-}
-
-/* Mobile-first news reading: tighter navigation, responsive touch targets and
-   a safe-area-aware bottom dock. Desktop layout stays unchanged. */
-a, button, summary { -webkit-tap-highlight-color: transparent; }
-@media (max-width: 639px) {
-  .news-nav-scroll {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-    scroll-snap-type: x proximity;
-    -webkit-overflow-scrolling: touch;
-  }
-  .news-nav-scroll::-webkit-scrollbar { display: none; }
-  .news-nav-scroll > a { scroll-snap-align: start; }
-  .mobile-bottom-nav { padding-bottom: env(safe-area-inset-bottom, 0px); }
-}

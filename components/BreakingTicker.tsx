@@ -16,15 +16,15 @@ export async function BreakingTicker() {
   }
 
   return (
-    <div className="bg-red-700 text-white">
-      <div className="mx-auto flex max-w-7xl items-center gap-3 overflow-hidden px-4 py-2 sm:px-6 lg:px-8">
+    <div className="reader-alert">
+      <div className="wrap flex items-center gap-3 overflow-hidden py-2">
 
-        <span className="breaking-flash shrink-0 rounded bg-white px-2 py-1 text-xs font-black text-red-700">
-          BREAKING
+        <span className="shrink-0 rounded bg-red-600 px-2 py-1 text-xs font-black text-white">
+          ब्रेकिंग
         </span>
 
-        <div className="min-w-0 flex-1 overflow-hidden">
-          <div className="breaking-ticker flex w-max gap-8 whitespace-nowrap text-sm font-semibold">
+        <div className="alert-window min-w-0 flex-1 overflow-x-auto" tabIndex={0}>
+          <div className="breaking-ticker flex w-max gap-8 whitespace-nowrap text-sm font-semibold" style={{ animationDuration: Math.max(18, breaking.reduce((n,b) => n + b.text.length, 0) * 0.16) + "s" }}>
             {breaking.map((item) => (
               <span key={item.id}>
                 {item.text}
